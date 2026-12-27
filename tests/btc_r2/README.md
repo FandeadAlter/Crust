@@ -35,22 +35,31 @@ basis, not on streaming behaviour.
 
 * Crust base: `5eb1c8698d3daa60d10dc33009c689aafca3f6e8` plus this directory.
 * External comparison: [rust-bitcoin](https://github.com/rust-bitcoin/rust-bitcoin)
-  at `8f7d59aeb2d8765d84d76d90d9903ecc659eaf5e` (same pin as BTC-R1). Use a
-  clean, separately obtained checkout. No third-party sources or binaries are
-  vendored; the external crates are CC0-1.0.
+  at `8f7d59aeb2d8765d84d76d90d9903ecc659eaf5e` (same pin as BTC-R1). The two
+  crates this replay compiles — `bitcoin-internals` and
+  `bitcoin-consensus-encoding` — are vendored under `vendor/` for offline
+  replay: `src/` trees and `internals/build.rs` byte-identical to the pinned
+  revision, paths mirroring upstream, CC0-1.0 with the LICENSE file included.
+  `vendor/VENDOR-MANIFEST.json` lists every vendored file's SHA-256. No
+  third-party binaries are vendored.
 * Author environment: Linux x86_64, CPython 3.12.3,
   `rustc 1.100.1 (20ddd0171 2026-11-25)`, host `x86_64-unknown-linux-gnu`.
   Python 3.10+ and a working Rust compiler/linker on PATH are required.
   No pip packages or Cargo.
 
-From the Crust root with the pinned rust-bitcoin directory at `../rust-bitcoin`:
+From the Crust root (no external checkout, registry, or network needed):
 
 ```sh
 rustc -vV
 python3 -V
 PYTHONPATH=. python3 -B tests/btc_r2/test_btc_r2.py -v
-PYTHONPATH=. python3 -B tests/btc_r2/replay.py ../rust-bitcoin --export ../btc-r2-results
+PYTHONPATH=. python3 -B tests/btc_r2/replay.py --export ../btc-r2-results
 ```
+
+`replay.py` defaults to the vendored pinned crates; an external pinned
+checkout can still be passed explicitly
+(`replay.py ../rust-bitcoin`) and must produce identical output, including
+the source fingerprint.
 
 `replay.py` fingerprints the `bitcoin-internals` and
 `bitcoin-consensus-encoding` sources before building them with rustc directly
@@ -98,7 +107,7 @@ rather than trusted from this page.
 ```text
 encoding.crust 09118d4d07402f35862527143390a462aa239ff1f62ad8642324d0ece8e56eae
 reference.rs   36b3dbe23091a558cb61fbc14e63da03552143f5340c340a0b9e8b29241d9563
-replay.py      234de292e275030f5ca548f867b9c89a6e241297d25fd849a62eb75541462be0
+replay.py      680f3d32ecfbf84dc29d45cfad511e514f338c0a3763a8379354c4f990fbf8a3
 test_btc_r2.py d52db9411934a37640386cf07b6e3d81c55541154bf1005210cae393b7ded53d
 ```
 

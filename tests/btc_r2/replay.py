@@ -1,12 +1,14 @@
 """BTC-R2 replay: native Crust encoding vs pinned rust-bitcoin + oracle.
 
-Usage (from the Crust repository root, rust-bitcoin checkout beside it):
+Usage (from the Crust repository root):
+    PYTHONPATH=. python -B tests/btc_r2/replay.py [--export DIR]
     PYTHONPATH=. python -B tests/btc_r2/replay.py ../rust-bitcoin [--export DIR]
 
 Offline synthetic fixtures only. No network, signing, wallet, or funds.
 The reference driver is built with rustc directly (no Cargo, no registry):
-bitcoin-internals and bitcoin-consensus-encoding from the pinned checkout,
-after verifying the source fingerprint of both crates.
+bitcoin-internals and bitcoin-consensus-encoding from the vendored pinned
+copy under vendor/ by default (an external pinned checkout may be passed
+explicitly), after verifying the source fingerprint of both crates.
 """
 import argparse
 import hashlib
@@ -238,7 +240,9 @@ def negative_controls():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("rust_bitcoin", type=Path)
+    ap.add_argument("rust_bitcoin", type=Path, nargs="?",
+                    default=HERE / "vendor",
+                    help="pinned rust-bitcoin checkout (default: vendored copy)")
     ap.add_argument("--export", type=Path)
     args = ap.parse_args()
     rb = args.rust_bitcoin.resolve()
